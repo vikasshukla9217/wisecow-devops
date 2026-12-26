@@ -1,0 +1,5 @@
+
+# Sensitive files
+wisecow/tls/tls.key
+wisecow/actions-runner/
+wisecow-git-backup/
