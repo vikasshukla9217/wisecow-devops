@@ -6,6 +6,10 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: wisecow-deployment
+  cancel-in-progress: false    
+
 permissions:
   contents: read
   packages: write
