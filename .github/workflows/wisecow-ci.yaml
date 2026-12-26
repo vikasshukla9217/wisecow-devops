@@ -1,5 +1,6 @@
 
-name: Wisecow CI
+
+name: Wisecow CI/CD
 
 on:
   push:
@@ -40,4 +41,27 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:latest
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+  deploy-to-kubernetes:
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64]
+
+    steps:
+      - name: Verify Kubernetes connection
+        run: |
+          kubectl config current-context
+          kubectl get nodes
+
+      - name: Deploy updated image
+        run: |
+          kubectl set image deployment/wisecow-deployment \
+            wisecow=${IMAGE_NAME}:${GITHUB_SHA}
+
+      - name: Verify deployment rollout
+        run: |
+          kubectl rollout status deployment/wisecow-deployment \
+            --timeout=180s
+          kubectl get pods
+
 
