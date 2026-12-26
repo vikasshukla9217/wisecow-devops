@@ -1,17 +1,18 @@
-i
+
 #!/bin/bash
 
 # Application Health Checker
 
-APP_URL=${1:-http://localhost:4499}
+APP_URL=${1:-https://localhost}
 TIMEOUT=5
 
-echo "Checking Application: $APP_URL"
-
-HTTP_STATUS=$(curl -s -o /dev/null \
+HTTP_STATUS=$(curl -k -s -o /dev/null \
     -w "%{http_code}" \
     --max-time "$TIMEOUT" \
+    -H "Host: wisecow.local" \
     "$APP_URL")
+
+echo "Checking Application: $APP_URL"
 
 if [[ "$HTTP_STATUS" == "200" ]]; then
     echo "Application Status: UP"
@@ -20,4 +21,5 @@ else
     echo "Application Status: DOWN"
     echo "HTTP Status Code: ${HTTP_STATUS:-000}"
 fi
+
 
